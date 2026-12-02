@@ -21,24 +21,24 @@
       "sha256": "b9c18afd3f7b67910fef3edf6575069f97ff7926a683a8410adb36eac61aa5c7"
     },
     "README.en.md": {
-      "bytes": 15578,
-      "sha256": "2ee0bee6e9581d29fe2d928bcee9af8a0d7f30c76122d38c5985ba23802fa5d1"
+      "bytes": 15552,
+      "sha256": "f9f0921624fc1a28095297011e73484748e4b79461467bf2cce455be716a4f5b"
     },
     "README.md": {
-      "bytes": 12976,
-      "sha256": "aa9f7fc685e04786afd5c766acaa0e9e11bea82efaa53e50d515dcaf9f9be15a"
+      "bytes": 12948,
+      "sha256": "e462dd9c4f3eaf6e58dea6293707a8ca563e6785560f3ec92634ccdbf6c4a50e"
     },
     "VERSION": {
       "bytes": 12,
-      "sha256": "882375e8fb82c38e22fa2e86c46b7ee00e4c87896eac06404e5627a4c3e86034"
+      "sha256": "745d7942f8845057ff48f3b5bc00e800299bad754453f0f5a23ba3c783aa750f"
     },
     "docs/QA.md": {
       "bytes": 2056,
       "sha256": "b5fecefca737bb125c051e8e76c072a900295f4f3bf817230ab2b2df2c3664f6"
     },
     "docs/VALIDATION.md": {
-      "bytes": 4399,
-      "sha256": "99da112f3bae086b161c458786f97fe82020ee2edfecce81775a4418cdde7fc0"
+      "bytes": 4751,
+      "sha256": "d42615b29f59acb2b3caa6aca9849444e7c57b00b52745bd8685195903f3312d"
     },
     "docs/architecture.md": {
       "bytes": 10329,
@@ -58,7 +58,7 @@
     },
     "docs/release.md": {
       "bytes": 7618,
-      "sha256": "124bc8e07dad002aaaeb0ac5707622b12d6d9ce766c96b476388991ff33eaf24"
+      "sha256": "740444c3ab7d17b63052d9fe5e1d546c750179c5f4fc691ae907e4e96a4fd681"
     },
     "docs/security.md": {
       "bytes": 1236,
@@ -74,7 +74,7 @@
     },
     "starter.py": {
       "bytes": 16073,
-      "sha256": "df09b69811c8015f8ea7b373e44a1ab1a5b7615dc5c45426182b0b0def5c0ac9"
+      "sha256": "7a64fe1087f7c2f563947c64160fde15a4a3123cc78c64458c3f60beb22c6a4d"
     },
     "templates/.gitignore": {
       "bytes": 52,
@@ -105,8 +105,8 @@
       "sha256": "a0cf8bd9e2882eac09a91488c381f690b6b5bc328dae8ddc9eca360d7d494e79"
     },
     "templates/standards/change-recovery.md": {
-      "bytes": 1231,
-      "sha256": "ec71bc5652333cfd548b32fe02ab1db08610987f2caac9c6955042a7f532da50"
+      "bytes": 1711,
+      "sha256": "21ec69c005d167d143c9d5b4d6df8b4683e51a90f75fe13d3a33b5dcae1c597f"
     },
     "templates/standards/closeout.md": {
       "bytes": 1819,
@@ -121,12 +121,12 @@
       "sha256": "f51d68c8df392e51d5124fcf3c0b1ee0b2632197ccdd1b5b484e2b8e6c90071f"
     },
     "templates/standards/task-flow.md": {
-      "bytes": 1902,
-      "sha256": "36355498ce925fc29aadf98ebd52c353ff709f08e03780668204a0267dd854be"
+      "bytes": 2295,
+      "sha256": "b845089aa65098742f8e200384255a1daf4abbc39e148e5cd9768f9e651d2cbc"
     },
     "templates/standards/tool-adoption.md": {
-      "bytes": 1949,
-      "sha256": "828a31486b734a9e66dc46046bd8f9c91bb45b846054d80e13cbcf4b15b2f900"
+      "bytes": 2267,
+      "sha256": "aece6dfa1b6b022e04c773ed1dbdb91ca2ed570ce52ded0af1cbda52884e8351"
     },
     "templates/task.md": {
       "bytes": 283,
@@ -147,5 +147,5 @@
   },
   "license": "MIT",
   "source": "generic-core-and-adapted-collaboration-methods",
-  "version": "0.2.0-rc.10"
+  "version": "0.2.0-rc.11"
 }
