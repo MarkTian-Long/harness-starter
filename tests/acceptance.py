@@ -22,6 +22,24 @@ def command(cwd, *args, expected=0):
     return proc.stdout
 
 
+def check_retention_guide(target, *, minimal):
+    """Verify the installed guidance. No cleanup of user files is implied."""
+    entry = (target / 'AGENTS.md').read_text(encoding='utf-8')
+    for text in ('确认有效就复用', '替换前验证新文件', '按授权处理旧件', '仍在使用的路径和恢复依据', '本次自建、可重建且无人依赖'):
+        assert text in entry, text
+    storage = target / 'standards/storage.md'
+    closeout = target / 'standards/closeout.md'
+    if minimal:
+        assert not storage.exists() and not closeout.exists()
+        return
+    details = storage.read_text(encoding='utf-8')
+    assert 'standards/storage.md' in entry and 'standards/closeout.md' in entry
+    assert '先核验并复用已有交付包' in details
+    assert '启动程序依赖展开目录，也应保留该目录' in details
+    assert '本次自建、可重建且无人依赖' in details
+    assert '旧件去向、依赖和恢复办法' in closeout.read_text(encoding='utf-8')
+
+
 def main():
     command(BASE, '-m', 'unittest', 'discover', '-s', 'tests', '-v')
     first = json.loads(command(BASE, 'release.py'))
@@ -42,6 +60,7 @@ def main():
         command(root, 'starter.py', 'init', str(target))
         assert not list(target.iterdir())
         command(root, 'starter.py', 'init', str(target), '--apply', '--recovery')
+        check_retention_guide(target, minimal=False)
         # A fresh process reads the initialized state before resuming the task.
         assert 'resume' in json.loads(command(root, 'starter.py', 'recover', str(target)))
         command(root, 'starter.py', 'demo', str(target), '--apply')
@@ -84,6 +103,7 @@ def main():
         # Export/import is the same core with user data, never a second product.
         minimal = root / 'minimal'; minimal.mkdir()
         command(root, 'starter.py', 'init', str(minimal), '--preset', 'minimal', '--apply')
+        check_retention_guide(minimal, minimal=True)
         assert not (minimal / 'profile/style.md').exists()
         assert not (minimal / 'recovery').exists()
         (minimal / 'private/overlay.md').write_text('synthetic preference', encoding='utf-8')
