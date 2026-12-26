@@ -40,6 +40,27 @@ def check_retention_guide(target, *, minimal):
     assert '旧件去向、依赖和恢复办法' in closeout.read_text(encoding='utf-8')
 
 
+def check_review_guides(target, *, minimal):
+    """Check which instructions are available after initialization."""
+    entry = (target / 'AGENTS.md').read_text(encoding='utf-8')
+    for topic in ('手动审计分工', '升级 Skill', '审计合稿'):
+        assert topic in entry, topic
+    guides = {
+        'task-flow': ('两者不能是同一人', '复验通过后协调方逐项签收', '协调方若写过方案', '在授权范围内修正后重新独立复验', '待复验'),
+        'closeout': ('一份总报告', '保留封存报告', '最新证据和当前授权', '列名修正通过、导入失败'),
+        'tool-adoption': ('入口也可能仍指向旧副本', '同版本、同条件', '验证通过就切换',
+                          '日常入口复查实际版本', '仅限试用时不切换', '只标启用或停用'),
+    }
+    for name, topics in guides.items():
+        path = target / 'standards' / (name + '.md')
+        if minimal:
+            assert not path.exists(), name
+        else:
+            content = path.read_text(encoding='utf-8')
+            for topic in topics:
+                assert topic in content, (name, topic)
+
+
 def main():
     command(BASE, '-m', 'unittest', 'discover', '-s', 'tests', '-v')
     first = json.loads(command(BASE, 'release.py'))
@@ -61,6 +82,7 @@ def main():
         assert not list(target.iterdir())
         command(root, 'starter.py', 'init', str(target), '--apply', '--recovery')
         check_retention_guide(target, minimal=False)
+        check_review_guides(target, minimal=False)
         # A fresh process reads the initialized state before resuming the task.
         assert 'resume' in json.loads(command(root, 'starter.py', 'recover', str(target)))
         command(root, 'starter.py', 'demo', str(target), '--apply')
@@ -104,6 +126,7 @@ def main():
         minimal = root / 'minimal'; minimal.mkdir()
         command(root, 'starter.py', 'init', str(minimal), '--preset', 'minimal', '--apply')
         check_retention_guide(minimal, minimal=True)
+        check_review_guides(minimal, minimal=True)
         assert not (minimal / 'profile/style.md').exists()
         assert not (minimal / 'recovery').exists()
         (minimal / 'private/overlay.md').write_text('synthetic preference', encoding='utf-8')
