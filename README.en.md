@@ -9,9 +9,9 @@ Your chosen Codex or other AI assistant performs the work; this repository provi
 The approach comes from the author's personal Harness practice: define goals and completion criteria first, read materials as needed, support conclusions with evidence,
 leave a next action when interrupted, and review useful experience before turning it into a reusable method. The public package extracts these general practices; personal profiles and project materials are kept separately.
 
-Current source: **0.2.0-rc.14, a source candidate without a published Release**. Requires Python 3.11+.
+Current source: **0.2.0-rc.15, a source candidate without a published Release**. Requires Python 3.11+.
 The latest published distribution is still **0.2.0-rc.4**; this update does not replace its attachments.
-In rc.14 the recommended preset explains how to maintain one manual audit report, arrange independent checks, and verify an approved Skill upgrade where people normally use it. The minimal preset keeps the basic guidance. The program does not run audits or switch tools automatically.
+In rc.15 the guidance distinguishes the first delivery from the first usable version. The recommended preset explains how to review user corrections, first-version usability, recurring problems, time and resource use from existing records. The minimal preset keeps a short reminder. The program does not collect usage data automatically.
 This English overview links to detailed guides and installed templates that are currently mainly in Chinese.
 [Download published rc.4](https://github.com/MarkTian-Long/harness-starter/releases/tag/v0.2.0-rc.4) ·
 [Architecture and capability boundaries](docs/architecture.md) · [Validation records](docs/VALIDATION.md)
@@ -185,7 +185,7 @@ python -B release.py
 python -B tests/acceptance.py
 ```
 
-This source candidate builds `dist/harness-starter-0.2.0-rc.14.zip` and `dist/release-manifest.json`, which includes the ZIP digest.
+This source candidate builds `dist/harness-starter-0.2.0-rc.15.zip` and `dist/release-manifest.json`, which includes the ZIP digest.
 Local builds, source commits, and Release attachments are verified separately. A successful build does not mean this candidate's Release has been published.
 Acceptance runs the same unit suite in the source and extracted ZIP directories; repeated runs do not count as additional independent cases.
 Documentation is part of the exact distribution allowlist. After editing it, increment the candidate version and regenerate the embedded manifest; see [release and recovery](docs/release.md).
