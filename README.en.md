@@ -9,9 +9,9 @@ Your chosen Codex or other AI assistant performs the work; this repository provi
 The approach comes from the author's personal Harness practice: define goals and completion criteria first, read materials as needed, support conclusions with evidence,
 leave a next action when interrupted, and review useful experience before turning it into a reusable method. The public package extracts these general practices; personal profiles and project materials are kept separately.
 
-Current source: **0.2.0-rc.15, a source candidate without a published Release**. Requires Python 3.11+.
+Current source: **0.3.0-rc.2, a source candidate without a published Release**. Requires Python 3.11+.
 The latest published distribution is still **0.2.0-rc.4**; this update does not replace its attachments.
-In rc.15 the guidance distinguishes the first delivery from the first usable version. The recommended preset explains how to review user corrections, first-version usability, recurring problems, time and resource use from existing records. The minimal preset keeps a short reminder. The program does not collect usage data automatically.
+This candidate adds [optional knowledge lookup](#using-gbrain-or-another-knowledge-base). The minimal preset needs only local files. With the recommended preset, your assistant can use existing tools on demand. Starter does not install GBrain or collect usage data automatically.
 This English overview links to detailed guides and installed templates that are currently mainly in Chinese.
 [Download published rc.4](https://github.com/MarkTian-Long/harness-starter/releases/tag/v0.2.0-rc.4) ·
 [Architecture and capability boundaries](docs/architecture.md) · [Validation records](docs/VALIDATION.md)
@@ -34,9 +34,10 @@ These Markdown files are working agreements for the assistant to follow. The Pyt
 
 ## Start in five minutes
 
-Download `harness-starter-0.2.0-rc.4.zip` from the [latest published Release](https://github.com/MarkTian-Long/harness-starter/releases/tag/v0.2.0-rc.4),
-verify its SHA-256 against the attachment, and extract it.
-From the directory containing `starter.py`, initialize a separate empty directory in PowerShell:
+Choose one starting point. Run the commands from the directory containing `starter.py`. Keep existing projects and their rules intact. Use a new, empty directory for the trial.
+
+- **Published version**. Download `harness-starter-0.2.0-rc.4.zip` from the [Release](https://github.com/MarkTian-Long/harness-starter/releases/tag/v0.2.0-rc.4), verify its SHA-256 against the attachment, and extract it. This package predates the new guidance.
+- **Try this candidate**. Pin a commit containing this change and extract its source snapshot. Check that `VERSION` reads `0.3.0-rc.2` and run `python -B release.py` to verify the embedded manifest. You can do this before a new Release is published.
 
 ```powershell
 New-Item -ItemType Directory ../my-harness
@@ -56,7 +57,7 @@ Give the generated directory to your assistant and start with:
 For your first task, choose something small with a clear acceptance check, such as a one-page comparison and recommendation based on three public sources.
 Check whether the assistant actually read the rules, whether its result is accurate, and whether work can resume after an interruption.
 
-You can also start from source:
+To check out the published version with Git, use the commands below. For the candidate, replace the tag on the last line with your chosen commit ID.
 
 ```powershell
 git clone https://github.com/MarkTian-Long/harness-starter.git
@@ -66,6 +67,21 @@ git checkout v0.2.0-rc.4
 
 Keep task directories beside the source or extracted package so private materials stay outside the public repository.
 GitHub's automatically generated Source code attachments are source snapshots; the ZIP with the versioned name above is the distribution checked against the exact allowlist.
+
+## Using GBrain or another knowledge base
+
+Harness covers tasks, permissions, professional methods, acceptance and improvement. An assistant can use a knowledge base to locate evidence. Try asking this question.
+
+> The extracted directory matches the archive file for file. Can I delete the directory? Cite the current rule and explain what to check. Do not delete anything.
+
+| Your setup | How to check |
+| --- | --- |
+| No component | With the recommended preset, read the last example in `standards/storage.md`. With minimal, use the project's originals and flag missing evidence. Keep the directory if a launcher still depends on it. |
+| GBrain available | When you need help locating a source, use an authorized local read-only interface to look up `展开目录` (extracted directory). Follow the hit back to the original. Upstream offers commands such as `gbrain search "展开目录"`. A custom adapter may expose `search` and `related`. Starter supplies none of these tools. |
+| Switching engines, no data, an outage or insufficient access | Continue from the original files. Resolve stale or conflicting hits against current policy and project sources. Report any store-only lesson you could not retrieve. Retest the same question before switching. |
+
+Ordinary conversation and closeout never save to the store automatically. Use a dedicated, authorized local maintenance tool only when you explicitly ask to remember a confirmed, non-sensitive, standalone, reusable lesson. Corrections, retirement and replacing an entry with a reference to policy also require explicit authorization. Recheck permissions on each machine. Never upload memories, databases or secrets.
+See [interface examples and disabling lookup](docs/architecture.md#可选知识检索) and [maintaining lessons](templates/standards/closeout.md#用户要求维护独立经验时).
 
 ## One core, separate layers
 
@@ -79,7 +95,7 @@ Machine paths, account connections, Skills, and tool permissions belong to the c
 | An independent method or small tool for a task | [ai-workflow-kit navigation](https://github.com/MarkTian-Long/ai-workflow-kit) | Select one item; pin its version/commit and retain its dependencies, license, and instructions |
 | Your preferences, profile, and machine or project differences | Your private layer and authoritative project entry points | Review and maintain them separately from the public core and independent kit |
 
-The kit entry point checked for this candidate is [fixed snapshot 13db403](https://github.com/MarkTian-Long/ai-workflow-kit/tree/13db4036c359188af37693bb34684c1556da2ffb).
+A previously checked kit entry point is [fixed snapshot 13db403](https://github.com/MarkTian-Long/ai-workflow-kit/tree/13db4036c359188af37693bb34684c1556da2ffb).
 Use `main` to browse and discover updates, rather than as a reproducible adoption identifier. Read SOPs directly; trial each Skill according to its instructions.
 Handle the relevant directory and host support when installation is needed. A whole-kit installation or a link alone does not establish adoption.
 First check the current authoritative sources and existing local methods; add an item when a real gap calls for it.
@@ -92,6 +108,7 @@ flowchart LR
     Entry --> Assistant[AI assistant reads and acts as needed]
     Kit[Independent items: pinned snapshot, individual review] --> Assistant
     Tools[Skills, MCP, and plugins in the current environment] --> Assistant
+    Lookup[Optional knowledge lookup] -.->|Read-only leads| Assistant
     Project[Project rules and authoritative materials] --> Assistant
     Assistant --> Output[Outputs, validation, and handoff state]
 ```
@@ -120,7 +137,7 @@ See [architecture](docs/architecture.md) for responsibilities and data flow, and
 | Recommended/minimal initialization, preview before writing | Provided by public `starter.py` |
 | File checks, handoff entry points, offline example, and preservation on exit | Provided by public `starter.py` |
 | Explicit snapshot export/import of your preferences and profile | Provided by public `starter.py`; handles only two private Markdown files |
-| Six SOPs, analysis lenses, method candidates, and review agreements | Provided as public Markdown for the assistant to follow as needed |
+| Six SOPs, analysis lenses, method candidates, and review agreements | Markdown guidance includes reviewing first delivery, first usable version, user corrections, recurring issues and resource use from existing records |
 | Finding existing methods for real tasks, individual trials, and benefit review | Defined by existing entry points and SOPs; no automatic installer or new global registry |
 | User-level or global installation | Not provided; initialization affects only the explicitly selected dedicated empty directory |
 | Third-party Skills, MCP, plugins, models, and accounts | Use your current environment; their implementations and authentication state are not bundled |
@@ -185,7 +202,7 @@ python -B release.py
 python -B tests/acceptance.py
 ```
 
-This source candidate builds `dist/harness-starter-0.2.0-rc.15.zip` and `dist/release-manifest.json`, which includes the ZIP digest.
+This source candidate builds `dist/harness-starter-0.3.0-rc.2.zip` and `dist/release-manifest.json`, which includes the ZIP digest.
 Local builds, source commits, and Release attachments are verified separately. A successful build does not mean this candidate's Release has been published.
 Acceptance runs the same unit suite in the source and extracted ZIP directories; repeated runs do not count as additional independent cases.
 Documentation is part of the exact distribution allowlist. After editing it, increment the candidate version and regenerate the embedded manifest; see [release and recovery](docs/release.md).

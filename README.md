@@ -9,9 +9,9 @@ Harness 是一套本地文件式 AI 协作套件，把协作方式、任务目�
 这套方法来自作者的个人 Harness 实践：先明确目标与完成条件，按需读取资料，用实际证据支持结论，
 中断时留下下一步，有价值的经验经审阅再成为可复用方法。公开包提炼这些通用部分，个人画像和项目资料独立保存。
 
-当前源码：**0.2.0-rc.15，尚未发布 Release 的源码候选**。需要 Python 3.11+。
+当前源码：**0.3.0-rc.2，尚未发布 Release 的源码候选**。需要 Python 3.11+。
 最近已发布的发行包仍为 **0.2.0-rc.4**；本次更新不会覆盖该版本附件。
-rc.15 帮助区分“何时交给用户”和“何时能直接使用”。推荐模式说明如何用已有记录复核用户纠偏、首版可用性、同因复发及时间与用量。最简模式只保留基本提示。程序不会自动收集使用数据。
+本候选补充[可选知识检索](#如何配合-gbrain-或其他知识库)。最简模式只需本地文件。推荐模式可让助手按需使用已有工具，程序不安装 GBrain，也不自动收集使用数据。
 本首页提供中英文切换，详细指南与安装后的模板目前主要为中文。
 [下载已发布 rc.4](https://github.com/MarkTian-Long/harness-starter/releases/tag/v0.2.0-rc.4) ·
 [整体架构与能力边界](docs/architecture.md) · [验证记录](docs/VALIDATION.md)
@@ -34,9 +34,10 @@ rc.15 帮助区分“何时交给用户”和“何时能直接使用”。推�
 
 ## 五分钟开始
 
-从 [最近已发布 Release](https://github.com/MarkTian-Long/harness-starter/releases/tag/v0.2.0-rc.4)
-下载 `harness-starter-0.2.0-rc.4.zip`，核对附件中的 SHA-256，再解压。
-在包含 `starter.py` 的目录中，用 PowerShell 初始化一个独立的空目录：
+先选一个起点。两种方式都在包含 `starter.py` 的目录中运行。已有项目请保留原目录和规则，另用一个新空目录试用。
+
+- **使用已发布版**。从 [Release](https://github.com/MarkTian-Long/harness-starter/releases/tag/v0.2.0-rc.4) 下载 `harness-starter-0.2.0-rc.4.zip`，核对附件中的 SHA-256 后解压。该包不含本次新增指引。
+- **试用本候选**。选定本仓库中包含本次变更的固定提交，下载对应源码快照并解压。确认 `VERSION` 为 `0.3.0-rc.2`，运行 `python -B release.py` 核对内嵌清单。无需等待新 Release。
 
 ```powershell
 New-Item -ItemType Directory ../my-harness
@@ -56,7 +57,7 @@ python -B starter.py doctor ../my-harness
 第一次先选一个能验收的小任务，例如根据三份公开材料输出一页比较建议并列来源。
 核对助手是否实际读取规则、结果是否准确，以及中断后能否继续。
 
-也可从源码开始：
+若要从 Git 检出已发布版，可使用以下命令。试用候选时将最后一行的标签换成选定的提交号。
 
 ```powershell
 git clone https://github.com/MarkTian-Long/harness-starter.git
@@ -66,6 +67,21 @@ git checkout v0.2.0-rc.4
 
 任务目录放在源码或解压目录旁，避免把私人材料混入公共仓。
 GitHub 自动生成的 Source code 附件是源码快照；上述带版本号的 ZIP 是经清单核对的发行包。
+
+## 如何配合 GBrain 或其他知识库
+
+Harness 管任务、权限边界、专业方法、验收和改进。助手可以借助知识库找线索。你可以直接问：
+
+> 压缩包与展开目录逐项一致，能删目录吗？请查现行依据，指出还要核对什么。只判断，不删文件。
+
+| 你的环境 | 助手如何查证 |
+| --- | --- |
+| 没有组件 | 推荐模式直接读 `standards/storage.md` 末尾示例。最简模式沿用项目原件，缺依据就说明。启动程序仍依赖目录时要保留。 |
+| 已有 GBrain | 仅在需要找资料时，用获准的本地只读入口查“展开目录”。按命中位置回查原文。上游命令如 `gbrain search "展开目录"`，本地定制接口可能提供 `search`、`related`。Starter 不提供这些工具。 |
+| 换引擎、无数据、故障或无权查询 | 回原目录继续。过期或冲突的命中以现行制度和项目原件校正。只有库里才有的经验无法核实就说未找回。换用新工具前用同一问题复验。 |
+
+普通对话和“沉淀”不自动写库。仅在你明确要求记住已确认、非敏感的独立通用经验时，才可通过本机获准的专用入口保存。更正、停用或改为只指向正式依据也要有明确授权。换机重新核权，不上传记忆、数据库或密钥。
+详见[接口示例与停用方法](docs/architecture.md#可选知识检索)和[经验维护](templates/standards/closeout.md#用户要求维护独立经验时)。
 
 ## 一套核心，分层保存
 
@@ -79,7 +95,7 @@ GitHub 自动生成的 Source code 附件是源码快照；上述带版本号的
 | 某个任务需要的独立方法或小工具 | [ai-workflow-kit 导航](https://github.com/MarkTian-Long/ai-workflow-kit) | 按用途选单项；采用时固定版本/提交，保留其依赖、许可和说明 |
 | 本人偏好、画像、机器或项目差异 | 自己的私人层及项目正式入口 | 独立审阅与维护，不随公开核心或小件包传递 |
 
-本候选已核对的小件入口为 [固定快照 13db403](https://github.com/MarkTian-Long/ai-workflow-kit/tree/13db4036c359188af37693bb34684c1556da2ffb)。
+已核对过的小件入口示例为 [固定快照 13db403](https://github.com/MarkTian-Long/ai-workflow-kit/tree/13db4036c359188af37693bb34684c1556da2ffb)。
 `main` 用于浏览和发现更新，不作为可重复采用的版本标识。SOP 可以直接读；Skill 先按说明单项试用，
 需要安装时再处理对应目录和宿主支持，不整包安装，也不因为有链接就视为已采用。
 任务先查当前权威来源和已有本地方法；没有实际缺口时无需接入新小件。
@@ -92,6 +108,7 @@ flowchart LR
     Entry --> Assistant[AI 助手按需读取并执行]
     Kit[独立小件：固定快照、单项审阅] --> Assistant
     Tools[当前环境的 Skills、MCP、插件] --> Assistant
+    Lookup[可选知识检索] -.->|只读线索| Assistant
     Project[项目规则与权威材料] --> Assistant
     Assistant --> Output[成果、验证与续接状态]
 ```
@@ -120,7 +137,7 @@ flowchart LR
 | 推荐/最简初始化、预览后写入 | 公共 `starter.py` 已提供 |
 | 文件检查、续接入口、离线示例、退出保留 | 公共 `starter.py` 已提供 |
 | 本人偏好与画像的显式快照导出/导入 | 公共 `starter.py` 已提供，仅处理两份私人 Markdown |
-| 六份 SOP、分析视角、经验候选与审阅约定 | 公共 Markdown 已提供，由助手按需执行 |
+| 六份 SOP、分析视角、经验候选与审阅约定 | 公共 Markdown 已提供，由助手按需执行。可从既有记录复核首交与首次可用时间、用户纠偏、同因复发和用量 |
 | 按真实任务定位已有方法、单项试用及效果复核 | 现有入口与 SOP 约定；不提供自动安装或新全局登记器 |
 | 用户级或全局安装 | 本包未提供；初始化仅作用于明确指定的专用空目录 |
 | 第三方 Skills、MCP、插件、模型和账号 | 沿用使用者当前环境，本仓库不捆绑实现或认证状态 |
@@ -185,7 +202,7 @@ python -B release.py
 python -B tests/acceptance.py
 ```
 
-本源码候选产物为 `dist/harness-starter-0.2.0-rc.15.zip` 和带 ZIP 摘要的 `dist/release-manifest.json`；
+本源码候选产物为 `dist/harness-starter-0.3.0-rc.2.zip` 和带 ZIP 摘要的 `dist/release-manifest.json`；
 本地构建、源码提交和 Release 附件发布分别核验，不据构建成功宣称本候选 Release 已发布。
 验收在源码与 ZIP 解压目录运行同一组单测，重复执行不算新增独立用例。
 文档也在精确发行清单内；修改后须递增候选版本并重生内嵌清单，见 [发行与回退](docs/release.md)。

@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -164,6 +165,67 @@ class Lifecycle(unittest.TestCase):
         self.assertNotIn('recovery/checkpoint.md', result['files'])
         result = self.call('init')
         self.assertTrue(set(s.RECOMMENDED + s.RECOVERY).issubset(result['files']))
+
+    def test_presets_without_external_tools(self):
+        # A fresh, isolated Python process with no site packages or tools on PATH.
+        env = dict(os.environ, PATH='', HOME=str(self.root), USERPROFILE=str(self.root))
+        basic = {'AGENTS.md', 'FIRST_USE.md', 'task.md', '.gitignore', 'private/overlay.md',
+                 'workspace/README.md', 'personal/README.md', '.starter-state.json'}
+        for preset in ('minimal', 'recommended'):
+            with self.subTest(preset=preset):
+                target = self.root / preset
+                target.mkdir()
+                def cli(command, *args):
+                    result = subprocess.check_output(
+                        [sys.executable, '-I', '-S', '-B', '-X', 'utf8', str(s.BASE / 'starter.py'),
+                         command, str(target), *args], env=env, cwd=self.root)
+                    return json.loads(result)
+                cli('init', '--preset', preset, '--apply')
+                expected = basic if preset == 'minimal' else basic.union(s.RECOMMENDED, s.RECOVERY)
+                self.assertEqual({f.relative_to(target).as_posix() for f in target.rglob('*') if f.is_file()},
+                                 expected)
+                self.assertTrue(cli('doctor')['healthy'])
+                self.assertIn('resume', cli('recover'))
+                self.assertEqual(cli('demo', '--apply')['total'], 10)
+
+    def test_existing_project_is_never_initialized_over(self):
+        files = {'AGENTS.md': b'project rules', 'task.md': b'active task',
+                 'standards/storage.md': b'local policy'}
+        for name, data in files.items():
+            path = self.target / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(data)
+        for preset in ('minimal', 'recommended'):
+            for apply in (False, True):
+                with self.subTest(preset=preset, apply=apply):
+                    with self.assertRaises(s.Refusal):
+                        self.call('init', apply, preset=preset)
+                    self.assertEqual({f.relative_to(self.target).as_posix(): f.read_bytes()
+                                      for f in self.target.rglob('*') if f.is_file()}, files)
+
+    def test_external_store_excluded_from_export_and_uninstall(self):
+        self.init()
+        store = self.target / 'private/knowledge.db'
+        store.write_bytes(b'synthetic external data')
+        output = self.root / 'profile.json'
+        self.call('export-profile', True, output=str(output))
+        self.assertEqual(set(json.loads(output.read_bytes())['files']), {'private/overlay.md'})
+        self.assertNotIn(store.read_bytes(), output.read_bytes())
+        self.call('uninstall', True)
+        self.assertEqual(store.read_bytes(), b'synthetic external data')
+
+    def test_candidate_version_in_guides(self):
+        self.assertEqual((s.BASE / 'VERSION').read_text(encoding='utf-8').strip(), s.VERSION)
+        for name in ('README.md', 'README.en.md', 'docs/architecture.md',
+                     'docs/release.md', 'docs/VALIDATION.md'):
+            with self.subTest(guide=name):
+                text = (s.BASE / name).read_text(encoding='utf-8')
+                if name == 'docs/VALIDATION.md':
+                    self.assertIn('## 当前源码候选：' + s.VERSION, text)
+                else:
+                    self.assertIn(s.VERSION, text.split('## ', 1)[0])
+                if name.startswith('README'):
+                    self.assertIn('dist/harness-starter-' + s.VERSION + '.zip', text)
 
     def test_profile_round_trip(self):
         source = self.profile()

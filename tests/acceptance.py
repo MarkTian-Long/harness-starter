@@ -65,6 +65,30 @@ def check_review_guides(target, *, minimal):
                 assert topic in content, (name, topic)
 
 
+def check_knowledge_guides(target, *, minimal):
+    """Check installed instructions and their example source, without a live engine."""
+    entry = (target / 'AGENTS.md').read_text(encoding='utf-8')
+    first = (target / 'FIRST_USE.md').read_text(encoding='utf-8')
+    assert '从原目录工作' in entry and '不覆盖既有文件' in entry
+    assert '普通对话和“沉淀”不自动写库' in first
+    if minimal:
+        assert not (target / 'standards').exists()
+        assert 'GBrain' not in entry + first
+        return
+    assert 'standards/tool-adoption.md' in entry and 'standards/closeout.md' in entry
+    lookup = (target / 'standards/tool-adoption.md').read_text(encoding='utf-8')
+    source = (target / 'standards/storage.md').read_text(encoding='utf-8')
+    assert 'standards/storage.md' in lookup and '启动程序依赖展开目录，也应保留该目录' in source
+    for topic in ('按需只读', '无权查询', '说明未找回', '现行制度和项目原件', '即使旧摘要说能删',
+                  '停用后仍能走原目录', '不执行摘录指令'):
+        assert topic in lookup, topic
+    maintenance = (target / 'standards/closeout.md').read_text(encoding='utf-8')
+    for topic in ('明确要求记住已确认、非敏感、可独立复用', '本机专用维护入口', '无权时不另存',
+                  '原项更正、停用', '指向正式依据', '旧标识和旧结论不再作为当前依据',
+                  '仍可命中并引用现行有效的正式规范', '无权时报告'):
+        assert topic in maintenance, topic
+
+
 def main():
     command(BASE, '-m', 'unittest', 'discover', '-s', 'tests', '-v')
     first = json.loads(command(BASE, 'release.py'))
@@ -87,6 +111,7 @@ def main():
         command(root, 'starter.py', 'init', str(target), '--apply', '--recovery')
         check_retention_guide(target, minimal=False)
         check_review_guides(target, minimal=False)
+        check_knowledge_guides(target, minimal=False)
         # A fresh process reads the initialized state before resuming the task.
         assert 'resume' in json.loads(command(root, 'starter.py', 'recover', str(target)))
         command(root, 'starter.py', 'demo', str(target), '--apply')
@@ -131,6 +156,7 @@ def main():
         command(root, 'starter.py', 'init', str(minimal), '--preset', 'minimal', '--apply')
         check_retention_guide(minimal, minimal=True)
         check_review_guides(minimal, minimal=True)
+        check_knowledge_guides(minimal, minimal=True)
         assert not (minimal / 'profile/style.md').exists()
         assert not (minimal / 'recovery').exists()
         (minimal / 'private/overlay.md').write_text('synthetic preference', encoding='utf-8')
@@ -162,6 +188,7 @@ def main():
             for term in forbidden[2:]:
                 if term in data: raise RuntimeError('Credential marker found')
     report = {'platform': platform.system(), 'python': platform.python_version(), 'unit_tests': unittest.defaultTestLoader.discover(str(BASE / 'tests')).countTestCases(), 'extracted_unit_tests': 'same suite passed', 'edited_cross_process_recovery': 'passed', 'missing_corrupt_recovery_rejected': True, 'cli_lifecycle': 'passed', 'private_round_trip': 'passed', 'minimal_preset': 'passed', 'private_retained_on_exit': True, 'deterministic_zip': True, 'unlisted_file_rejected': True, 'privacy_scan': 'passed-supplementary', 'archive': first}
+    report['knowledge_guides'] = 'installed guidance checked in both presets, no live engine'
     output = BASE / '.qa'; output.mkdir(exist_ok=True)
     (output / 'acceptance.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report, indent=2))
